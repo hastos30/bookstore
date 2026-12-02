@@ -32,8 +32,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Local apps
     "accounts",
     "catalog",
+    "orders",
 ]
 
 if DEBUG:
@@ -99,8 +101,8 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 
 # Database
-# Docker: PostgreSQL
-# Local development: SQLite
+# Docker -> PostgreSQL
+# Local -> SQLite
 DB_HOST = os.getenv("DB_HOST")
 
 if DB_HOST:
@@ -177,8 +179,49 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
-# Default primary key
+# Primary key
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# Stripe Checkout
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
+STRIPE_PUBLISHABLE_KEY = os.getenv(
+    "STRIPE_PUBLISHABLE_KEY",
+    "",
+)
+STRIPE_WEBHOOK_SECRET = os.getenv(
+    "STRIPE_WEBHOOK_SECRET",
+    "",
+)
+
+# Prices in BookStore are currently displayed in UAH.
+STRIPE_CURRENCY = os.getenv(
+    "STRIPE_CURRENCY",
+    "uah",
+).lower()
+
+
+# Email
+# In development, emails are printed to the terminal.
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend",
+)
+
+DEFAULT_FROM_EMAIL = os.getenv(
+    "DEFAULT_FROM_EMAIL",
+    "BookStore <noreply@bookstore.example>",
+)
+
+EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+
+EMAIL_USE_TLS = os.getenv(
+    "EMAIL_USE_TLS",
+    "False",
+).lower() in ("true", "1", "yes")
 
 
 # Logging

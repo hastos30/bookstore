@@ -1,0 +1,118 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Кошик | BookStore{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-4">Мій кошик</h1>
+
+{% if cart|length %}
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Книга</th>
+                <th>Ціна</th>
+                <th>Кількість</th>
+                <th>Разом</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in cart %}
+            <tr>
+                <td>
+                    <a href="{% url 'catalog:book_detail' item.book.pk %}">
+                        {{ item.book.title }}
+                    </a>
+                    <div class="small text-muted">
+                        {{ item.book.author }}
+                    </div>
+                </td>
+
+                <td>{{ item.price }} грн</td>
+
+                <td>
+                    <form method="post" action="{% url 'orders:cart_add' item.book.pk %}"
+                        class="d-flex gap-2 align-items-center">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="override" value="on">
+
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="1000"
+                            class="form-control" style="width: 90px;" aria-label="Кількість">
+
+                        <button type="submit" class="btn btn-outline-primary btn-sm">
+                            Оновити
+                        </button>
+                    </form>
+                </td>
+
+                <td class="fw-semibold">
+                    {{ item.total_price }} грн
+                </td>
+
+                <td>
+                    <form method="post" action="{% url 'orders:cart_remove' item.book.pk %}">
+                        {% csrf_token %}
+
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            Видалити
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between">
+            <span class="fs-5">Загальна сума</span>
+
+            <strong class="fs-4 text-primary">
+                {{ cart.get_total_price }} грн
+            </strong>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mt-4">
+    <a href="{% url 'catalog:book_list' %}" class="btn btn-outline-secondary">
+        Продовжити покупки
+    </a>
+
+    <a href="{% url 'orders:order_create' %}" class="btn btn-primary">
+        Оформити замовлення
+    </a>
+
+    <form method="post" action="{% url 'orders:cart_clear' %}">
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-outline-danger">
+            Очистити кошик
+        </button>
+    </form>
+</div>
+
+{% else %}
+
+<div class="text-center py-5">
+    <h2 class="h4 mb-3">Ваш кошик порожній</h2>
+
+    <p class="text-muted mb-4">
+        Додайте книги з каталогу, щоб продовжити покупки.
+    </p>
+
+    <a href="{% url 'catalog:book_list' %}" class="btn btn-primary">
+        Перейти до каталогу
+    </a>
+</div>
+
+{% endif %}
+
+{% endblock %}

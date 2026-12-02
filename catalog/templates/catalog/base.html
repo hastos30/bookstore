@@ -38,6 +38,12 @@
                         </a>
                     </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'orders:cart_detail' %}">
+                            Кошик
+                        </a>
+                    </li>
+
                     {% if perms.catalog.add_book %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'catalog:book_create' %}">
@@ -90,7 +96,19 @@
     </nav>
 
     <main class="container py-5 flex-grow-1">
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
         {% block content %}{% endblock %}
+
     </main>
 
     <footer class="bg-dark text-white-50 py-3 mt-auto">

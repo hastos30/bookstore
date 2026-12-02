@@ -43,6 +43,23 @@
             {{ book.description|default:"Опис відсутній."|linebreaksbr }}
         </p>
 
+        {% if book.stock > 0 %}
+        <hr>
+
+        <h5>Додати до кошика</h5>
+
+        <form method="post" action="{% url 'orders:cart_add' book.pk %}" class="d-flex gap-2 align-items-center mt-3">
+            {% csrf_token %}
+
+            <input type="number" name="quantity" value="1" min="1" max="{{ book.stock }}" class="form-control"
+                style="width: 100px;" aria-label="Кількість книг">
+
+            <button type="submit" class="btn btn-primary">
+                Додати до кошика
+            </button>
+        </form>
+        {% endif %}
+
         {% if perms.catalog.change_book or perms.catalog.delete_book %}
         <hr>
 
