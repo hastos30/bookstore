@@ -9,6 +9,7 @@ from django.db import transaction
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .models import Order
@@ -22,7 +23,7 @@ def create_checkout_session(request, order_id):
     if not settings.STRIPE_SECRET_KEY.startswith("sk_test_"):
         messages.error(
             request,
-            "Stripe Test Mode ще не налаштовано.",
+            _("Stripe Test Mode ще не налаштовано."),
         )
         return redirect(
             "orders:order_detail",
@@ -42,7 +43,7 @@ def create_checkout_session(request, order_id):
             if order.status != Order.Status.PENDING:
                 messages.error(
                     request,
-                    "Це замовлення недоступне для оплати.",
+                    _("Це замовлення недоступне для оплати."),
                 )
                 return redirect(
                     "orders:order_detail",
@@ -55,7 +56,7 @@ def create_checkout_session(request, order_id):
                 if session.status != "open":
                     messages.error(
                         request,
-                        "Платіжна сесія завершена. " "Створіть нове замовлення.",
+                        _("Платіжна сесія завершена. Створіть нове замовлення."),
                     )
                     return redirect(
                         "orders:order_detail",
@@ -69,7 +70,7 @@ def create_checkout_session(request, order_id):
             if not items:
                 messages.error(
                     request,
-                    "У замовленні немає товарів.",
+                    _("У замовленні немає товарів."),
                 )
                 return redirect(
                     "orders:order_detail",
@@ -95,7 +96,7 @@ def create_checkout_session(request, order_id):
             if calculated_total != order.total_amount:
                 messages.error(
                     request,
-                    "Сума замовлення не збігається.",
+                    _("Сума замовлення не збігається."),
                 )
                 return redirect(
                     "orders:order_detail",
@@ -139,7 +140,7 @@ def create_checkout_session(request, order_id):
 
         messages.error(
             request,
-            "Не вдалося відкрити сторінку оплати. " "Спробуйте пізніше.",
+            _("Не вдалося відкрити сторінку оплати. Спробуйте пізніше."),
         )
 
         return redirect(

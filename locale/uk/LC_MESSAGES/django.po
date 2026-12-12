@@ -1,0 +1,588 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 04:55+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != "
+"11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
+"100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
+"(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+
+#: accounts/forms.py:11
+msgid "Електронна пошта"
+msgstr ""
+
+#: accounts/forms.py:19 accounts/templates/accounts/login.html:33
+msgid "Ім'я користувача"
+msgstr ""
+
+#: accounts/forms.py:27
+msgid "Користувач із такою електронною поштою вже існує."
+msgstr ""
+
+#: accounts/models.py:7 orders/models.py:23
+msgid "Користувач"
+msgstr ""
+
+#: accounts/models.py:8
+msgid "Користувачі"
+msgstr ""
+
+#: accounts/templates/accounts/login.html:4
+msgid "Вхід"
+msgstr ""
+
+#: accounts/templates/accounts/login.html:15
+msgid "Вхід до акаунта"
+msgstr ""
+
+#: accounts/templates/accounts/login.html:20
+msgid "Неправильне ім'я користувача або пароль."
+msgstr ""
+
+#: accounts/templates/accounts/login.html:42
+msgid "Пароль"
+msgstr ""
+
+#: accounts/templates/accounts/login.html:50
+#: accounts/templates/accounts/register.html:61
+#: catalog/templates/catalog/base.html:116
+msgid "Увійти"
+msgstr ""
+
+#: accounts/templates/accounts/login.html:57
+msgid "Ще немає акаунта?"
+msgstr ""
+
+#: accounts/templates/accounts/login.html:59
+#: accounts/templates/accounts/register.html:52
+msgid "Зареєструватися"
+msgstr ""
+
+#: accounts/templates/accounts/register.html:4
+#: accounts/templates/accounts/register.html:15
+#: catalog/templates/catalog/base.html:120
+msgid "Реєстрація"
+msgstr ""
+
+#: accounts/templates/accounts/register.html:59
+msgid "Вже маєте акаунт?"
+msgstr ""
+
+#: catalog/models.py:6
+msgid "Назва категорії"
+msgstr ""
+
+#: catalog/models.py:9
+msgid "Slug"
+msgstr ""
+
+#: catalog/models.py:13 catalog/models.py:36
+#: catalog/templates/catalog/book_list.html:33
+msgid "Категорія"
+msgstr ""
+
+#: catalog/models.py:14
+msgid "Категорії"
+msgstr ""
+
+#: catalog/models.py:22
+msgid "Назва книги"
+msgstr ""
+
+#: catalog/models.py:24
+msgid "Автор"
+msgstr ""
+
+#: catalog/models.py:26 orders/templates/orders/cart_detail.html:17
+msgid "Ціна"
+msgstr ""
+
+#: catalog/models.py:28
+msgid "Опис"
+msgstr ""
+
+#: catalog/models.py:30
+msgid "Кількість на складі"
+msgstr ""
+
+#: catalog/models.py:40 orders/models.py:100
+#: orders/templates/orders/cart_detail.html:16
+msgid "Книга"
+msgstr ""
+
+#: catalog/models.py:41
+msgid "Книги"
+msgstr ""
+
+#: catalog/templates/catalog/base.html:27
+msgid "Відкрити меню"
+msgstr ""
+
+#: catalog/templates/catalog/base.html:37
+#: catalog/templates/catalog/book_list.html:4
+#: catalog/templates/catalog/book_list.html:9
+msgid "Каталог книг"
+msgstr ""
+
+#: catalog/templates/catalog/base.html:43
+#: orders/templates/orders/cart_detail.html:4
+msgid "Кошик"
+msgstr ""
+
+#: catalog/templates/catalog/base.html:50
+#: catalog/templates/catalog/book_list.html:13
+msgid "Додати книгу"
+msgstr ""
+
+#: catalog/templates/catalog/base.html:58
+msgid "Адмінпанель"
+msgstr ""
+
+#: catalog/templates/catalog/base.html:80
+#: catalog/templates/catalog/base.html:86
+msgid "Мова"
+msgstr ""
+
+#: catalog/templates/catalog/base.html:109
+msgid "Вийти"
+msgstr ""
+
+#: catalog/templates/catalog/base.html:137
+msgid "Закрити"
+msgstr ""
+
+#: catalog/templates/catalog/base.html:148
+msgid "BookStore — навчальний проєкт Django"
+msgstr ""
+
+#: catalog/templates/catalog/book_confirm_delete.html:15
+msgid "Видалення книги"
+msgstr ""
+
+#: catalog/templates/catalog/book_confirm_delete.html:19
+#, python-format
+msgid "Ви впевнені, що хочете видалити книгу «%(title)s»?"
+msgstr ""
+
+#: catalog/templates/catalog/book_confirm_delete.html:25
+msgid "Цю дію неможливо скасувати."
+msgstr ""
+
+#: catalog/templates/catalog/book_confirm_delete.html:33
+msgid "Так, видалити"
+msgstr ""
+
+#: catalog/templates/catalog/book_confirm_delete.html:37
+#: catalog/templates/catalog/book_form.html:62
+msgid "Скасувати"
+msgstr ""
+
+#: catalog/templates/catalog/book_detail.html:9
+msgid "Назад до каталогу"
+msgstr ""
+
+#: catalog/templates/catalog/book_detail.html:22
+#, python-format
+msgid "Автор: %(author)s"
+msgstr ""
+
+#: catalog/templates/catalog/book_detail.html:33
+#: catalog/templates/catalog/book_list.html:111
+#, python-format
+msgid "В наявності: %(stock)s шт."
+msgstr ""
+
+#: catalog/templates/catalog/book_detail.html:37
+#: catalog/templates/catalog/book_list.html:115
+msgid "Немає в наявності"
+msgstr ""
+
+#: catalog/templates/catalog/book_detail.html:41
+msgid "Опис книги"
+msgstr ""
+
+#: catalog/templates/catalog/book_detail.html:44
+msgid "Опис відсутній."
+msgstr ""
+
+#: catalog/templates/catalog/book_detail.html:51
+#: catalog/templates/catalog/book_detail.html:60
+msgid "Додати до кошика"
+msgstr ""
+
+#: catalog/templates/catalog/book_detail.html:57
+msgid "Кількість книг"
+msgstr ""
+
+#: catalog/templates/catalog/book_detail.html:72
+msgid "Редагувати"
+msgstr ""
+
+#: catalog/templates/catalog/book_detail.html:78
+#: orders/templates/orders/cart_detail.html:63
+msgid "Видалити"
+msgstr ""
+
+#: catalog/templates/catalog/book_form.html:5
+msgid "Редагування книги"
+msgstr ""
+
+#: catalog/templates/catalog/book_form.html:5
+msgid "Додавання книги"
+msgstr ""
+
+#: catalog/templates/catalog/book_form.html:58
+msgid "Зберегти"
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:25
+msgid "Пошук"
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:27
+msgid "Назва або автор"
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:37
+msgid "Усі категорії"
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:55
+msgid "Наявність"
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:59
+msgid "Усі книги"
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:63
+#: catalog/templates/catalog/book_list.html:67
+msgid "Є в наявності"
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:75
+msgid "Застосувати фільтри"
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:79
+msgid "Скинути"
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:120
+msgid "Детальніше"
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:130
+msgid "Книг за вибраними параметрами не знайдено."
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:138
+msgid "Навігація сторінками"
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:145
+msgid "Назад"
+msgstr ""
+
+#: catalog/templates/catalog/book_list.html:163
+msgid "Далі"
+msgstr ""
+
+#: orders/cart.py:25
+msgid "Кількість повинна бути додатним цілим числом."
+msgstr ""
+
+#: orders/cart.py:37
+msgid "Недостатньо книг на складі."
+msgstr ""
+
+#: orders/emails.py:21
+#, python-format
+msgid "Ваше замовлення №%(number)s створено."
+msgstr ""
+
+#: orders/emails.py:25
+#, python-format
+msgid "Загальна сума: %(total)s грн"
+msgstr ""
+
+#: orders/emails.py:29
+#, python-format
+msgid "BookStore — замовлення №%(number)s"
+msgstr ""
+
+#: orders/emails.py:33
+msgid "Вітаємо!"
+msgstr ""
+
+#: orders/emails.py:35
+msgid "Склад замовлення:"
+msgstr ""
+
+#: orders/emails.py:38
+msgid "Статус: очікує оплати."
+msgstr ""
+
+#: orders/forms.py:10 orders/models.py:115
+#: orders/templates/orders/cart_detail.html:18
+#: orders/templates/orders/cart_detail.html:46
+msgid "Кількість"
+msgstr ""
+
+#: orders/forms.py:29
+msgid "Email для підтвердження замовлення"
+msgstr ""
+
+#: orders/models.py:13
+msgid "Очікує оплати"
+msgstr ""
+
+#: orders/models.py:14
+msgid "Оплачено"
+msgstr ""
+
+#: orders/models.py:15
+msgid "Оплачено, потрібна перевірка"
+msgstr ""
+
+#: orders/models.py:16
+msgid "Помилка оплати"
+msgstr ""
+
+#: orders/models.py:17
+msgid "Скасовано"
+msgstr ""
+
+#: orders/models.py:27
+msgid "Email покупця"
+msgstr ""
+
+#: orders/models.py:35
+msgid "Статус"
+msgstr ""
+
+#: orders/models.py:42
+msgid "Сума замовлення"
+msgstr ""
+
+#: orders/models.py:50
+msgid "Stripe Checkout Session ID"
+msgstr ""
+
+#: orders/models.py:55
+msgid "Дата створення"
+msgstr ""
+
+#: orders/models.py:61
+msgid "Дата оплати"
+msgstr ""
+
+#: orders/models.py:66 orders/models.py:67 orders/models.py:93
+msgid "Замовлення"
+msgstr ""
+
+#: orders/models.py:70
+#, python-format
+msgid "Замовлення №%(number)s — %(status)s"
+msgstr ""
+
+#: orders/models.py:105
+msgid "Назва книги на момент покупки"
+msgstr ""
+
+#: orders/models.py:111
+msgid "Ціна за одиницю"
+msgstr ""
+
+#: orders/models.py:119
+msgid "Позиція замовлення"
+msgstr ""
+
+#: orders/models.py:120
+msgid "Позиції замовлення"
+msgstr ""
+
+#: orders/payments.py:26
+msgid "Stripe Test Mode ще не налаштовано."
+msgstr ""
+
+#: orders/payments.py:46
+msgid "Це замовлення недоступне для оплати."
+msgstr ""
+
+#: orders/payments.py:59
+msgid "Платіжна сесія завершена. Створіть нове замовлення."
+msgstr ""
+
+#: orders/payments.py:73
+msgid "У замовленні немає товарів."
+msgstr ""
+
+#: orders/payments.py:99
+msgid "Сума замовлення не збігається."
+msgstr ""
+
+#: orders/payments.py:143
+msgid "Не вдалося відкрити сторінку оплати. Спробуйте пізніше."
+msgstr ""
+
+#: orders/templates/orders/cart_detail.html:8
+msgid "Мій кошик"
+msgstr ""
+
+#: orders/templates/orders/cart_detail.html:19
+#: orders/templates/orders/order_create.html:70
+msgid "Разом"
+msgstr ""
+
+#: orders/templates/orders/cart_detail.html:20
+msgid "Дії"
+msgstr ""
+
+#: orders/templates/orders/cart_detail.html:49
+msgid "Оновити"
+msgstr ""
+
+#: orders/templates/orders/cart_detail.html:76
+#: orders/templates/orders/order_detail.html:54
+msgid "Загальна сума"
+msgstr ""
+
+#: orders/templates/orders/cart_detail.html:87
+msgid "Продовжити покупки"
+msgstr ""
+
+#: orders/templates/orders/cart_detail.html:91
+msgid "Оформити замовлення"
+msgstr ""
+
+#: orders/templates/orders/cart_detail.html:98
+msgid "Очистити кошик"
+msgstr ""
+
+#: orders/templates/orders/cart_detail.html:106
+msgid "Ваш кошик порожній"
+msgstr ""
+
+#: orders/templates/orders/cart_detail.html:109
+msgid "Додайте книги з каталогу, щоб продовжити покупки."
+msgstr ""
+
+#: orders/templates/orders/cart_detail.html:113
+msgid "Перейти до каталогу"
+msgstr ""
+
+#: orders/templates/orders/order_create.html:4
+#: orders/templates/orders/order_create.html:7
+msgid "Оформлення замовлення"
+msgstr ""
+
+#: orders/templates/orders/order_create.html:14
+msgid "Контактні дані"
+msgstr ""
+
+#: orders/templates/orders/order_create.html:36
+msgid "Створити замовлення"
+msgstr ""
+
+#: orders/templates/orders/order_create.html:41
+msgid "Перейти до оплати через Stripe можна після створення замовлення."
+msgstr ""
+
+#: orders/templates/orders/order_create.html:52
+msgid "Ваше замовлення"
+msgstr ""
+
+#: orders/templates/orders/order_detail.html:5
+#: orders/templates/orders/order_detail.html:11
+#, python-format
+msgid "Замовлення №%(number)s"
+msgstr ""
+
+#: orders/templates/orders/order_detail.html:18
+msgid "Статус:"
+msgstr ""
+
+#: orders/templates/orders/order_detail.html:28
+msgid "Створено:"
+msgstr ""
+
+#: orders/templates/orders/order_detail.html:35
+msgid "Книги в замовленні"
+msgstr ""
+
+#: orders/templates/orders/order_detail.html:64
+msgid ""
+"Замовлення очікує оплати. Після оплати статус буде оновлено після "
+"підтвердження Stripe."
+msgstr ""
+
+#: orders/templates/orders/order_detail.html:71
+msgid "Перейти до оплати Stripe"
+msgstr ""
+
+#: orders/templates/orders/order_detail.html:78
+msgid "Замовлення оплачено."
+msgstr ""
+
+#: orders/templates/orders/order_detail.html:84
+msgid "Статус замовлення:"
+msgstr ""
+
+#: orders/templates/orders/order_detail.html:94
+msgid "Повернутися до каталогу"
+msgstr ""
+
+#: orders/views.py:37
+msgid "Вкажіть коректну кількість книг."
+msgstr ""
+
+#: orders/views.py:52
+#, python-format
+msgid "Книгу «%(title)s» додано до кошика."
+msgstr ""
+
+#: orders/views.py:67
+#, python-format
+msgid "Книгу «%(title)s» видалено з кошика."
+msgstr ""
+
+#: orders/views.py:79
+msgid "Кошик очищено."
+msgstr ""
+
+#: orders/views.py:90
+msgid "Кошик порожній."
+msgstr ""
+
+#: orders/views.py:111
+msgid "Деякі книги більше недоступні."
+msgstr ""
+
+#: orders/views.py:120
+msgid "Некоректна кількість товару."
+msgstr ""
+
+#: orders/views.py:123
+#, python-format
+msgid "Недостатньо примірників: %(title)s."
+msgstr ""
+
+#: orders/views.py:126
+#, python-format
+msgid "Некоректна ціна книги: %(title)s."
+msgstr ""

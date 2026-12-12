@@ -1,15 +1,16 @@
 {% extends "catalog/base.html" %}
+{% load i18n %}
 
-{% block title %}Каталог книг | BookStore{% endblock %}
+{% block title %}{% trans "Каталог книг" %} | BookStore{% endblock %}
 
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>Каталог книг</h1>
+    <h1>{% trans "Каталог книг" %}</h1>
 
     {% if perms.catalog.add_book %}
     <a href="{% url 'catalog:book_create' %}" class="btn btn-primary">
-        Додати книгу
+        {% trans "Додати книгу" %}
     </a>
     {% endif %}
 </div>
@@ -21,19 +22,19 @@
 
                 <div class="col-md-4">
                     <label for="search" class="form-label">
-                        Пошук
+                        {% trans "Пошук" %}
                     </label>
-                    <input type="text" id="search" name="search" class="form-control" placeholder="Назва або автор"
+                    <input type="text" id="search" name="search" class="form-control" placeholder="{% trans 'Назва або автор' %}"
                         value="{{ search }}">
                 </div>
 
                 <div class="col-md-4">
                     <label for="category" class="form-label">
-                        Категорія
+                        {% trans "Категорія" %}
                     </label>
 
                     <select id="category" name="category" class="form-select">
-                        <option value="">Усі категорії</option>
+                        <option value="">{% trans "Усі категорії" %}</option>
 
                         {% for category in categories %}
                         {% if selected_category == category.slug %}
@@ -51,19 +52,19 @@
 
                 <div class="col-md-4">
                     <label for="availability" class="form-label">
-                        Наявність
+                        {% trans "Наявність" %}
                     </label>
 
                     <select id="availability" name="availability" class="form-select">
-                        <option value="">Усі книги</option>
+                        <option value="">{% trans "Усі книги" %}</option>
 
                         {% if selected_availability == "in_stock" %}
                         <option value="in_stock" selected>
-                            Є в наявності
+                            {% trans "Є в наявності" %}
                         </option>
                         {% else %}
                         <option value="in_stock">
-                            Є в наявності
+                            {% trans "Є в наявності" %}
                         </option>
                         {% endif %}
                     </select>
@@ -71,11 +72,11 @@
 
                 <div class="col-12">
                     <button type="submit" class="btn btn-primary">
-                        Застосувати фільтри
+                        {% trans "Застосувати фільтри" %}
                     </button>
 
                     <a href="{% url 'catalog:book_list' %}" class="btn btn-outline-secondary">
-                        Скинути
+                        {% trans "Скинути" %}
                     </a>
                 </div>
 
@@ -107,16 +108,16 @@
 
                 {% if book.stock > 0 %}
                 <p class="text-success">
-                    В наявності: {{ book.stock }} шт.
+                    {% blocktrans with stock=book.stock trimmed %}В наявності: {{ stock }} шт.{% endblocktrans %}
                 </p>
                 {% else %}
                 <p class="text-danger">
-                    Немає в наявності
+                    {% trans "Немає в наявності" %}
                 </p>
                 {% endif %}
 
                 <a href="{% url 'catalog:book_detail' book.pk %}" class="btn btn-outline-primary">
-                    Детальніше
+                    {% trans "Детальніше" %}
                 </a>
 
             </div>
@@ -126,7 +127,7 @@
     {% empty %}
     <div class="col-12">
         <div class="alert alert-info">
-            Книг за вибраними параметрами не знайдено.
+            {% trans "Книг за вибраними параметрами не знайдено." %}
         </div>
     </div>
     {% endfor %}
@@ -134,14 +135,14 @@
 </div>
 
 {% if is_paginated %}
-<nav class="mt-5" aria-label="Навігація сторінками">
+<nav class="mt-5" aria-label="{% trans 'Навігація сторінками' %}">
     <ul class="pagination justify-content-center flex-wrap">
 
         {% if page_obj.has_previous %}
         <li class="page-item">
             <a class="page-link"
                 href="?search={{ search|urlencode }}&amp;category={{ selected_category|urlencode }}&amp;availability={{ selected_availability|urlencode }}&amp;page={{ page_obj.previous_page_number }}">
-                Назад
+                {% trans "Назад" %}
             </a>
         </li>
         {% endif %}
@@ -159,7 +160,7 @@
         <li class="page-item">
             <a class="page-link"
                 href="?search={{ search|urlencode }}&amp;category={{ selected_category|urlencode }}&amp;availability={{ selected_availability|urlencode }}&amp;page={{ page_obj.next_page_number }}">
-                Далі
+                {% trans "Далі" %}
             </a>
         </li>
         {% endif %}

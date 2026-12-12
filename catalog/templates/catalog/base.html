@@ -1,7 +1,7 @@
-{% load static %}
+{% load static i18n %}
 
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="{{ LANGUAGE_CODE }}">
 
 <head>
     <meta charset="UTF-8">
@@ -24,7 +24,7 @@
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
-                aria-controls="navbarMenu" aria-expanded="false" aria-label="Відкрити меню">
+                aria-controls="navbarMenu" aria-expanded="false" aria-label="{% trans 'Відкрити меню' %}">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -34,20 +34,20 @@
 
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'catalog:book_list' %}">
-                            Каталог книг
+                            {% trans 'Каталог книг' %}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'orders:cart_detail' %}">
-                            Кошик
+                            {% trans 'Кошик' %}
                         </a>
                     </li>
 
                     {% if perms.catalog.add_book %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'catalog:book_create' %}">
-                            Додати книгу
+                            {% trans 'Додати книгу' %}
                         </a>
                     </li>
                     {% endif %}
@@ -55,7 +55,7 @@
                     {% if user.is_staff %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'admin:index' %}">
-                            Адмінпанель
+                            {% trans 'Адмінпанель' %}
                         </a>
                     </li>
                     {% endif %}
@@ -63,6 +63,38 @@
                 </ul>
 
                 <div class="d-flex align-items-center gap-3">
+
+
+                    <form action="{% url 'set_language' %}"
+                          method="post"
+                          class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden"
+                               name="next"
+                               value="{{ request.get_full_path|default:'/' }}">
+
+                        {% get_current_language as CURRENT_LANGUAGE %}
+
+                        <label for="language-switcher"
+                               class="visually-hidden">
+                            {% trans "Мова" %}
+                        </label>
+
+                        <select id="language-switcher"
+                                name="language"
+                                class="form-select form-select-sm"
+                                aria-label="{% trans 'Мова' %}"
+                                onchange="this.form.submit()">
+                            <option value="uk"
+                                {% if CURRENT_LANGUAGE == 'uk' %}selected{% endif %}>
+                                UA
+                            </option>
+                            <option value="en"
+                                {% if CURRENT_LANGUAGE == 'en' %}selected{% endif %}>
+                                EN
+                            </option>
+                        </select>
+                    </form>
 
                     {% if user.is_authenticated %}
 
@@ -74,18 +106,18 @@
                         {% csrf_token %}
 
                         <button type="submit" class="btn btn-outline-light btn-sm">
-                            Вийти
+                            {% trans 'Вийти' %}
                         </button>
                     </form>
 
                     {% else %}
 
                     <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-sm">
-                        Увійти
+                        {% trans 'Увійти' %}
                     </a>
 
                     <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">
-                        Реєстрація
+                        {% trans 'Реєстрація' %}
                     </a>
 
                     {% endif %}
@@ -102,7 +134,7 @@
         <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
             {{ message }}
 
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Закрити' %}"></button>
         </div>
         {% endfor %}
         {% endif %}
@@ -113,7 +145,7 @@
 
     <footer class="bg-dark text-white-50 py-3 mt-auto">
         <div class="container text-center">
-            BookStore — навчальний проєкт Django
+            {% trans 'BookStore — навчальний проєкт Django' %}
         </div>
     </footer>
 

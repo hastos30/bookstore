@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+from django.utils.translation import gettext as _
+
 from catalog.models import Book
 
 CART_SESSION_ID = "cart"
@@ -20,7 +22,7 @@ class Cart:
 
     def add(self, book, quantity=1, override_quantity=False):
         if not isinstance(quantity, int) or quantity <= 0:
-            raise ValueError("Кількість повинна бути додатним цілим числом.")
+            raise ValueError(_("Кількість повинна бути додатним цілим числом."))
 
         book_id = str(book.pk)
 
@@ -32,7 +34,7 @@ class Cart:
             new_quantity = current_quantity + quantity
 
         if new_quantity > book.stock:
-            raise ValueError("Недостатньо книг на складі.")
+            raise ValueError(_("Недостатньо книг на складі."))
 
         self.cart[book_id] = new_quantity
         self.save()

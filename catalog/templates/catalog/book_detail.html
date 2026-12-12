@@ -1,11 +1,12 @@
 {% extends "catalog/base.html" %}
+{% load i18n %}
 
 {% block title %}{{ book.title }} | BookStore{% endblock %}
 
 {% block content %}
 
 <a href="{% url 'catalog:book_list' %}" class="btn btn-outline-secondary mb-4">
-    Назад до каталогу
+    {% trans "Назад до каталогу" %}
 </a>
 
 <div class="card">
@@ -18,7 +19,7 @@
         <h1 class="mb-3">{{ book.title }}</h1>
 
         <p class="text-muted">
-            Автор: {{ book.author }}
+            {% blocktrans with author=book.author trimmed %}Автор: {{ author }}{% endblocktrans %}
         </p>
 
         <hr>
@@ -29,33 +30,34 @@
 
         {% if book.stock > 0 %}
         <p class="text-success">
-            В наявності: {{ book.stock }} шт.
+            {% blocktrans with stock=book.stock trimmed %}В наявності: {{ stock }} шт.{% endblocktrans %}
         </p>
         {% else %}
         <p class="text-danger">
-            Немає в наявності
+            {% trans "Немає в наявності" %}
         </p>
         {% endif %}
 
-        <h5 class="mt-4">Опис книги</h5>
+        <h5 class="mt-4">{% trans "Опис книги" %}</h5>
 
         <p>
-            {{ book.description|default:"Опис відсутній."|linebreaksbr }}
+            {% trans "Опис відсутній." as empty_description %}
+            {{ book.description|default:empty_description|linebreaksbr }}
         </p>
 
         {% if book.stock > 0 %}
         <hr>
 
-        <h5>Додати до кошика</h5>
+        <h5>{% trans "Додати до кошика" %}</h5>
 
         <form method="post" action="{% url 'orders:cart_add' book.pk %}" class="d-flex gap-2 align-items-center mt-3">
             {% csrf_token %}
 
             <input type="number" name="quantity" value="1" min="1" max="{{ book.stock }}" class="form-control"
-                style="width: 100px;" aria-label="Кількість книг">
+                style="width: 100px;" aria-label="{% trans 'Кількість книг' %}">
 
             <button type="submit" class="btn btn-primary">
-                Додати до кошика
+                {% trans "Додати до кошика" %}
             </button>
         </form>
         {% endif %}
@@ -67,13 +69,13 @@
 
             {% if perms.catalog.change_book %}
             <a href="{% url 'catalog:book_update' book.pk %}" class="btn btn-warning">
-                Редагувати
+                {% trans "Редагувати" %}
             </a>
             {% endif %}
 
             {% if perms.catalog.delete_book %}
             <a href="{% url 'catalog:book_delete' book.pk %}" class="btn btn-danger">
-                Видалити
+                {% trans "Видалити" %}
             </a>
             {% endif %}
 

@@ -5,25 +5,26 @@ from django.db import models
 from django.utils import timezone
 
 from catalog.models import Book
+from django.utils.translation import gettext_lazy as _
 
 
 class Order(models.Model):
     class Status(models.TextChoices):
-        PENDING = "pending", "Очікує оплати"
-        PAID = "paid", "Оплачено"
-        REVIEW = "payment_review", "Оплачено, потрібна перевірка"
-        FAILED = "failed", "Помилка оплати"
-        CANCELED = "canceled", "Скасовано"
+        PENDING = "pending", _("Очікує оплати")
+        PAID = "paid", _("Оплачено")
+        REVIEW = "payment_review", _("Оплачено, потрібна перевірка")
+        FAILED = "failed", _("Помилка оплати")
+        CANCELED = "canceled", _("Скасовано")
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name="orders",
-        verbose_name="Користувач",
+        verbose_name=_("Користувач"),
     )
 
     email = models.EmailField(
-        verbose_name="Email покупця",
+        verbose_name=_("Email покупця"),
     )
 
     status = models.CharField(
@@ -31,14 +32,14 @@ class Order(models.Model):
         choices=Status.choices,
         default=Status.PENDING,
         db_index=True,
-        verbose_name="Статус",
+        verbose_name=_("Статус"),
     )
 
     total_amount = models.DecimalField(
         max_digits=12,
         decimal_places=2,
         default=Decimal("0.00"),
-        verbose_name="Сума замовлення",
+        verbose_name=_("Сума замовлення"),
     )
 
     stripe_session_id = models.CharField(
@@ -46,27 +47,30 @@ class Order(models.Model):
         unique=True,
         null=True,
         blank=True,
-        verbose_name="Stripe Checkout Session ID",
+        verbose_name=_("Stripe Checkout Session ID"),
     )
 
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="Дата створення",
+        verbose_name=_("Дата створення"),
     )
 
     paid_at = models.DateTimeField(
         null=True,
         blank=True,
-        verbose_name="Дата оплати",
+        verbose_name=_("Дата оплати"),
     )
 
     class Meta:
         ordering = ["-created_at"]
-        verbose_name = "Замовлення"
-        verbose_name_plural = "Замовлення"
+        verbose_name = _("Замовлення")
+        verbose_name_plural = _("Замовлення")
 
     def __str__(self):
-        return f"Замовлення №{self.pk} — " f"{self.get_status_display()}"
+        return _("Замовлення №%(number)s — %(status)s") % {
+            "number": self.pk,
+            "status": self.get_status_display(),
+        }
 
     def get_total_from_items(self):
         return sum(
@@ -86,34 +90,34 @@ class OrderItem(models.Model):
         Order,
         on_delete=models.CASCADE,
         related_name="items",
-        verbose_name="Замовлення",
+        verbose_name=_("Замовлення"),
     )
 
     book = models.ForeignKey(
         Book,
         on_delete=models.PROTECT,
         related_name="order_items",
-        verbose_name="Книга",
+        verbose_name=_("Книга"),
     )
 
     book_title = models.CharField(
         max_length=255,
-        verbose_name="Назва книги на момент покупки",
+        verbose_name=_("Назва книги на момент покупки"),
     )
 
     price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        verbose_name="Ціна за одиницю",
+        verbose_name=_("Ціна за одиницю"),
     )
 
     quantity = models.PositiveIntegerField(
-        verbose_name="Кількість",
+        verbose_name=_("Кількість"),
     )
 
     class Meta:
-        verbose_name = "Позиція замовлення"
-        verbose_name_plural = "Позиції замовлення"
+        verbose_name = _("Позиція замовлення")
+        verbose_name_plural = _("Позиції замовлення")
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(quantity__gt=0),

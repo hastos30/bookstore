@@ -2,6 +2,7 @@ import logging
 
 from django.conf import settings
 from django.core.mail import send_mail
+from django.utils.translation import get_language, gettext as _
 
 from .models import Order
 
@@ -11,23 +12,38 @@ logger = logging.getLogger(__name__)
 def send_order_created_email(order_id):
     order = Order.objects.prefetch_related("items").get(pk=order_id)
 
+    language = (get_language() or "uk").split("-")[0]
+    currency = "UAH" if language == "en" else "грн"
+
     items = "\n".join(
-        f"- {item.book_title}: " f"{item.quantity} × {item.price} грн"
+        f"- {item.book_title}: {item.quantity} × {item.price} {currency}"
         for item in order.items.all()
     )
 
+    created_line = _(
+        "Ваше замовлення №%(number)s створено."
+    ) % {"number": order.pk}
+
+    total_line = _(
+        "Загальна сума: %(total)s грн"
+    ) % {"total": order.total_amount}
+
+    subject = _(
+        "BookStore — замовлення №%(number)s"
+    ) % {"number": order.pk}
+
     message = (
-        f"Вітаємо!\n\n"
-        f"Ваше замовлення №{order.pk} створено.\n\n"
-        f"Склад замовлення:\n"
+        f'{_("Вітаємо!")}\n\n'
+        f"{created_line}\n\n"
+        f'{_("Склад замовлення:")}\n'
         f"{items}\n\n"
-        f"Загальна сума: {order.total_amount} грн\n"
-        f"Статус: очікує оплати.\n\n"
-        f"BookStore"
+        f"{total_line}\n"
+        f'{_("Статус: очікує оплати.")}\n\n'
+        "BookStore"
     )
 
     send_mail(
-        subject=f"BookStore — замовлення №{order.pk}",
+        subject=subject,
         message=message,
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[order.email],

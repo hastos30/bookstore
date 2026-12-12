@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.utils.translation import get_language, gettext as _, override
 
 from catalog.models import Book
 
@@ -33,7 +34,7 @@ def cart_add(request, book_id):
     if not form.is_valid():
         messages.error(
             request,
-            "Вкажіть коректну кількість книг.",
+            _("Вкажіть коректну кількість книг."),
         )
         return redirect("orders:cart_detail")
 
@@ -48,7 +49,7 @@ def cart_add(request, book_id):
     else:
         messages.success(
             request,
-            f"Книгу «{book.title}» додано до кошика.",
+            _("Книгу «%(title)s» додано до кошика.") % {"title": book.title},
         )
 
     return redirect("orders:cart_detail")
@@ -63,7 +64,7 @@ def cart_remove(request, book_id):
 
     messages.success(
         request,
-        f"Книгу «{book.title}» видалено з кошика.",
+        _("Книгу «%(title)s» видалено з кошика.") % {"title": book.title},
     )
 
     return redirect("orders:cart_detail")
@@ -75,7 +76,7 @@ def cart_clear(request):
 
     messages.success(
         request,
-        "Кошик очищено.",
+        _("Кошик очищено."),
     )
 
     return redirect("orders:cart_detail")
@@ -86,7 +87,7 @@ def order_create(request):
     cart = Cart(request)
 
     if not cart.cart:
-        messages.error(request, "Кошик порожній.")
+        messages.error(request, _("Кошик порожній."))
         return redirect("orders:cart_detail")
 
     if request.method == "POST":
@@ -107,7 +108,7 @@ def order_create(request):
                 )
 
                 if len(books) != len(book_ids):
-                    raise ValueError("Деякі книги більше недоступні.")
+                    raise ValueError(_("Деякі книги більше недоступні."))
 
                 order_items = []
                 total = Decimal("0.00")
@@ -116,13 +117,13 @@ def order_create(request):
                     quantity = cart.cart[str(book.pk)]
 
                     if type(quantity) is not int or quantity <= 0 or quantity > 1000:
-                        raise ValueError("Некоректна кількість товару.")
+                        raise ValueError(_("Некоректна кількість товару."))
 
                     if quantity > book.stock:
-                        raise ValueError(f"Недостатньо примірників: " f"{book.title}.")
+                        raise ValueError(_("Недостатньо примірників: %(title)s.") % {"title": book.title})
 
                     if book.price <= 0:
-                        raise ValueError(f"Некоректна ціна книги: " f"{book.title}.")
+                        raise ValueError(_("Некоректна ціна книги: %(title)s.") % {"title": book.title})
 
                     order_items.append(
                         {
@@ -151,8 +152,17 @@ def order_create(request):
                     ]
                 )
 
+                language = get_language()
+
+                def notify_order_created(
+                    order_id=order.pk,
+                    language=language,
+                ):
+                    with override(language):
+                        send_order_created_email(order_id)
+
                 transaction.on_commit(
-                    lambda order_id=order.pk: (send_order_created_email(order_id)),
+                    notify_order_created,
                     robust=True,
                 )
 

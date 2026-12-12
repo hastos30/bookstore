@@ -1,10 +1,11 @@
 {% extends "catalog/base.html" %}
+{% load i18n %}
 
-{% block title %}Кошик | BookStore{% endblock %}
+{% block title %}{% trans "Кошик" %} | BookStore{% endblock %}
 
 {% block content %}
 
-<h1 class="mb-4">Мій кошик</h1>
+<h1 class="mb-4">{% trans "Мій кошик" %}</h1>
 
 {% if cart|length %}
 
@@ -12,11 +13,11 @@
     <table class="table table-striped align-middle">
         <thead>
             <tr>
-                <th>Книга</th>
-                <th>Ціна</th>
-                <th>Кількість</th>
-                <th>Разом</th>
-                <th>Дії</th>
+                <th>{% trans "Книга" %}</th>
+                <th>{% trans "Ціна" %}</th>
+                <th>{% trans "Кількість" %}</th>
+                <th>{% trans "Разом" %}</th>
+                <th>{% trans "Дії" %}</th>
             </tr>
         </thead>
 
@@ -42,10 +43,10 @@
                         <input type="hidden" name="override" value="on">
 
                         <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="1000"
-                            class="form-control" style="width: 90px;" aria-label="Кількість">
+                            class="form-control" style="width: 90px;" aria-label="{% trans 'Кількість' %}">
 
                         <button type="submit" class="btn btn-outline-primary btn-sm">
-                            Оновити
+                            {% trans "Оновити" %}
                         </button>
                     </form>
                 </td>
@@ -59,7 +60,7 @@
                         {% csrf_token %}
 
                         <button type="submit" class="btn btn-outline-danger btn-sm">
-                            Видалити
+                            {% trans "Видалити" %}
                         </button>
                     </form>
                 </td>
@@ -72,7 +73,7 @@
 <div class="card shadow-sm mt-4">
     <div class="card-body">
         <div class="d-flex justify-content-between">
-            <span class="fs-5">Загальна сума</span>
+            <span class="fs-5">{% trans "Загальна сума" %}</span>
 
             <strong class="fs-4 text-primary">
                 {{ cart.get_total_price }} грн
@@ -83,18 +84,18 @@
 
 <div class="d-flex flex-wrap gap-2 mt-4">
     <a href="{% url 'catalog:book_list' %}" class="btn btn-outline-secondary">
-        Продовжити покупки
+        {% trans "Продовжити покупки" %}
     </a>
 
     <a href="{% url 'orders:order_create' %}" class="btn btn-primary">
-        Оформити замовлення
+        {% trans "Оформити замовлення" %}
     </a>
 
     <form method="post" action="{% url 'orders:cart_clear' %}">
         {% csrf_token %}
 
         <button type="submit" class="btn btn-outline-danger">
-            Очистити кошик
+            {% trans "Очистити кошик" %}
         </button>
     </form>
 </div>
@@ -102,14 +103,14 @@
 {% else %}
 
 <div class="text-center py-5">
-    <h2 class="h4 mb-3">Ваш кошик порожній</h2>
+    <h2 class="h4 mb-3">{% trans "Ваш кошик порожній" %}</h2>
 
     <p class="text-muted mb-4">
-        Додайте книги з каталогу, щоб продовжити покупки.
+        {% trans "Додайте книги з каталогу, щоб продовжити покупки." %}
     </p>
 
     <a href="{% url 'catalog:book_list' %}" class="btn btn-primary">
-        Перейти до каталогу
+        {% trans "Перейти до каталогу" %}
     </a>
 </div>
 

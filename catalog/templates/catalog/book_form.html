@@ -1,7 +1,8 @@
 {% extends "catalog/base.html" %}
+{% load i18n %}
 
 {% block title %}
-{% if object %}Редагування книги{% else %}Додавання книги{% endif %}
+{% if object %}{% trans "Редагування книги" %}{% else %}{% trans "Додавання книги" %}{% endif %}
 | BookStore
 {% endblock %}
 
@@ -54,11 +55,11 @@
 
                     <div class="d-flex gap-2 mt-4">
                         <button type="submit" class="btn btn-primary">
-                            Зберегти
+                            {% trans "Зберегти" %}
                         </button>
 
                         <a href="{% url 'catalog:book_list' %}" class="btn btn-outline-secondary">
-                            Скасувати
+                            {% trans "Скасувати" %}
                         </a>
                     </div>
 

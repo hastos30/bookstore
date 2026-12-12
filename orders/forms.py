@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 
 class CartAddBookForm(forms.Form):
@@ -6,7 +7,7 @@ class CartAddBookForm(forms.Form):
         min_value=1,
         max_value=1000,
         initial=1,
-        label="Кількість",
+        label=_("Кількість"),
         widget=forms.NumberInput(
             attrs={
                 "class": "form-control",
@@ -25,7 +26,7 @@ class CartAddBookForm(forms.Form):
 
 class OrderCheckoutForm(forms.Form):
     email = forms.EmailField(
-        label="Email для підтвердження замовлення",
+        label=_("Email для підтвердження замовлення"),
         widget=forms.EmailInput(
             attrs={
                 "class": "form-control",

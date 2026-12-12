@@ -1,6 +1,7 @@
 {% extends "catalog/base.html" %}
+{% load i18n %}
 
-{% block title %}Вхід | BookStore{% endblock %}
+{% block title %}{% trans "Вхід" %} | BookStore{% endblock %}
 
 {% block content %}
 
@@ -11,12 +12,12 @@
             <div class="card-body p-4">
 
                 <h1 class="h3 text-center mb-4">
-                    Вхід до акаунта
+                    {% trans "Вхід до акаунта" %}
                 </h1>
 
                 {% if form.errors %}
                 <div class="alert alert-danger">
-                    Неправильне ім'я користувача або пароль.
+                    {% trans "Неправильне ім'я користувача або пароль." %}
                 </div>
                 {% endif %}
 
@@ -29,7 +30,7 @@
 
                     <div class="mb-3">
                         <label for="id_username" class="form-label">
-                            Ім'я користувача
+                            {% trans "Ім'я користувача" %}
                         </label>
 
                         <input type="text" name="username" id="id_username" class="form-control"
@@ -38,7 +39,7 @@
 
                     <div class="mb-3">
                         <label for="id_password" class="form-label">
-                            Пароль
+                            {% trans "Пароль" %}
                         </label>
 
                         <input type="password" name="password" id="id_password" class="form-control"
@@ -46,16 +47,16 @@
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100">
-                        Увійти
+                        {% trans "Увійти" %}
                     </button>
                 </form>
 
                 <hr>
 
                 <p class="text-center mb-0">
-                    Ще немає акаунта?
+                    {% trans "Ще немає акаунта?" %}
                     <a href="{% url 'accounts:register' %}">
-                        Зареєструватися
+                        {% trans "Зареєструватися" %}
                     </a>
                 </p>
 

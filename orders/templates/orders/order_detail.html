@@ -1,20 +1,21 @@
 {% extends "catalog/base.html" %}
+{% load i18n %}
 
 {% block title %}
-Замовлення №{{ order.pk }} | BookStore
+{% blocktrans with number=order.pk %}Замовлення №{{ number }}{% endblocktrans %} | BookStore
 {% endblock %}
 
 {% block content %}
 
 <h1 class="mb-4">
-    Замовлення №{{ order.pk }}
+    {% blocktrans with number=order.pk %}Замовлення №{{ number }}{% endblocktrans %}
 </h1>
 
 <div class="card shadow-sm">
     <div class="card-body p-4">
 
         <p>
-            <strong>Статус:</strong>
+            <strong>{% trans "Статус:" %}</strong>
             {{ order.get_status_display }}
         </p>
 
@@ -24,14 +25,14 @@
         </p>
 
         <p>
-            <strong>Створено:</strong>
+            <strong>{% trans "Створено:" %}</strong>
             {{ order.created_at|date:"d.m.Y H:i" }}
         </p>
 
         <hr>
 
         <h2 class="h5 mb-3">
-            Книги в замовленні
+            {% trans "Книги в замовленні" %}
         </h2>
 
         {% for item in order.items.all %}
@@ -50,7 +51,7 @@
         <hr>
 
         <div class="d-flex justify-content-between">
-            <strong>Загальна сума</strong>
+            <strong>{% trans "Загальна сума" %}</strong>
 
             <strong class="fs-4 text-primary">
                 {{ order.total_amount }} грн
@@ -60,29 +61,27 @@
         {% if order.status == "pending" %}
 
         <div class="alert alert-warning mt-4">
-            Замовлення очікує оплати.
-            Після оплати статус буде оновлено
-            за підтвердженням Stripe.
+            {% trans "Замовлення очікує оплати. Після оплати статус буде оновлено після підтвердження Stripe." %}
         </div>
 
         <form method="post" action="{% url 'orders:order_pay' order.pk %}">
             {% csrf_token %}
 
             <button type="submit" class="btn btn-primary">
-                Перейти до оплати Stripe
+                {% trans "Перейти до оплати Stripe" %}
             </button>
         </form>
 
         {% elif order.status == "paid" %}
 
         <div class="alert alert-success mt-4 mb-0">
-            Замовлення оплачено.
+            {% trans "Замовлення оплачено." %}
         </div>
 
         {% else %}
 
         <div class="alert alert-secondary mt-4 mb-0">
-            Статус замовлення:
+            {% trans "Статус замовлення:" %}
             {{ order.get_status_display }}
         </div>
 
@@ -92,7 +91,7 @@
 </div>
 
 <a href="{% url 'catalog:book_list' %}" class="btn btn-outline-secondary mt-4">
-    Повернутися до каталогу
+    {% trans "Повернутися до каталогу" %}
 </a>
 
 {% endblock %}
