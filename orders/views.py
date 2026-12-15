@@ -1,18 +1,15 @@
-from decimal import Decimal
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from django.utils.translation import get_language, gettext as _, override
+from django.utils.translation import gettext as _
 
 from catalog.models import Book
 
 from .cart import Cart
-from .emails import send_order_created_email
 from .forms import CartAddBookForm, OrderCheckoutForm
-from .models import Order, OrderItem
+from .models import Order
+from .services import OrderCreationError, create_order_from_cart
 
 
 def cart_detail(request):
@@ -92,89 +89,21 @@ def order_create(request):
 
     if request.method == "POST":
         form = OrderCheckoutForm(request.POST)
-    else:
-        form = OrderCheckoutForm(initial={"email": request.user.email})
 
-    if request.method == "POST" and form.is_valid():
-        try:
-            with transaction.atomic():
-                # Only numeric book IDs are allowed.
-                book_ids = [int(book_id) for book_id in cart.cart.keys()]
-
-                books = list(
-                    Book.objects.select_for_update()
-                    .filter(pk__in=book_ids)
-                    .order_by("pk")
-                )
-
-                if len(books) != len(book_ids):
-                    raise ValueError(_("Деякі книги більше недоступні."))
-
-                order_items = []
-                total = Decimal("0.00")
-
-                for book in books:
-                    quantity = cart.cart[str(book.pk)]
-
-                    if type(quantity) is not int or quantity <= 0 or quantity > 1000:
-                        raise ValueError(_("Некоректна кількість товару."))
-
-                    if quantity > book.stock:
-                        raise ValueError(_("Недостатньо примірників: %(title)s.") % {"title": book.title})
-
-                    if book.price <= 0:
-                        raise ValueError(_("Некоректна ціна книги: %(title)s.") % {"title": book.title})
-
-                    order_items.append(
-                        {
-                            "book": book,
-                            "book_title": book.title,
-                            "price": book.price,
-                            "quantity": quantity,
-                        }
-                    )
-
-                    total += book.price * quantity
-
-                order = Order.objects.create(
+        if form.is_valid():
+            try:
+                order = create_order_from_cart(
                     user=request.user,
                     email=form.cleaned_data["email"],
-                    total_amount=total,
+                    cart_data=cart.cart,
                 )
-
-                OrderItem.objects.bulk_create(
-                    [
-                        OrderItem(
-                            order=order,
-                            **item,
-                        )
-                        for item in order_items
-                    ]
-                )
-
-                language = get_language()
-
-                def notify_order_created(
-                    order_id=order.pk,
-                    language=language,
-                ):
-                    with override(language):
-                        send_order_created_email(order_id)
-
-                transaction.on_commit(
-                    notify_order_created,
-                    robust=True,
-                )
-
-        except (ValueError, TypeError) as error:
-            messages.error(request, str(error))
-        else:
-            cart.clear()
-
-            return redirect(
-                "orders:order_detail",
-                order_id=order.pk,
-            )
+            except OrderCreationError as error:
+                messages.error(request, str(error))
+            else:
+                cart.clear()
+                return redirect("orders:order_detail", order_id=order.pk)
+    else:
+        form = OrderCheckoutForm(initial={"email": request.user.email})
 
     return render(
         request,

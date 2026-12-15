@@ -165,7 +165,7 @@ class OrderFlowTests(TestCase):
         self.add_to_cart(2)
 
         with patch(
-            "orders.views.OrderItem.objects.bulk_create",
+            "orders.services.OrderItem.objects.bulk_create",
             side_effect=IntegrityError("Simulated DB failure"),
         ):
             with self.assertRaises(IntegrityError):

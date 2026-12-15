@@ -96,7 +96,7 @@ def test_user_can_create_order_and_trigger_email(
     )
 
     with patch(
-        "orders.views.send_order_created_email"
+        "orders.services.send_order_created_email"
     ) as mocked_email:
         with django_capture_on_commit_callbacks(
             execute=True

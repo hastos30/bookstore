@@ -13,6 +13,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .models import Order
+from .money import to_minor_units
 
 logger = logging.getLogger(__name__)
 
@@ -21,18 +22,15 @@ logger = logging.getLogger(__name__)
 @require_POST
 def create_checkout_session(request, order_id):
     if not settings.STRIPE_SECRET_KEY.startswith("sk_test_"):
-        messages.error(
-            request,
-            _("Stripe Test Mode ще не налаштовано."),
-        )
-        return redirect(
-            "orders:order_detail",
-            order_id=order_id,
+        return _back_to_order(
+            request, order_id, _("Stripe Test Mode ще не налаштовано.")
         )
 
     client = stripe.StripeClient(settings.STRIPE_SECRET_KEY)
 
     try:
+        # The order row stays locked until commit, so two parallel clicks
+        # on "Pay" cannot create two Checkout Sessions for one order.
         with transaction.atomic():
             order = get_object_or_404(
                 Order.objects.select_for_update().prefetch_related("items"),
@@ -41,90 +39,43 @@ def create_checkout_session(request, order_id):
             )
 
             if order.status != Order.Status.PENDING:
-                messages.error(
-                    request,
-                    _("Це замовлення недоступне для оплати."),
-                )
-                return redirect(
-                    "orders:order_detail",
-                    order_id=order.pk,
+                return _back_to_order(
+                    request, order.pk, _("Це замовлення недоступне для оплати.")
                 )
 
             if order.stripe_session_id:
                 session = client.v1.checkout.sessions.retrieve(order.stripe_session_id)
 
-                if session.status != "open":
-                    messages.error(
+                if session.status == "open":
+                    return HttpResponseRedirect(session.url)
+
+                if session.status != "expired":
+                    # "complete": the customer has already paid and we are
+                    # waiting for the webhook. A second session would mean
+                    # a second payment, so we stop here.
+                    return _back_to_order(
                         request,
-                        _("Платіжна сесія завершена. Створіть нове замовлення."),
-                    )
-                    return redirect(
-                        "orders:order_detail",
-                        order_id=order.pk,
+                        order.pk,
+                        _("Оплату вже отримано. Замовлення обробляється, оновіть сторінку за хвилину."),
                     )
 
-                return HttpResponseRedirect(session.url)
+                # "expired": the old session can no longer be paid,
+                # so we fall through and create a fresh one.
 
             items = list(order.items.all())
 
             if not items:
-                messages.error(
-                    request,
-                    _("У замовленні немає товарів."),
-                )
-                return redirect(
-                    "orders:order_detail",
-                    order_id=order.pk,
+                return _back_to_order(
+                    request, order.pk, _("У замовленні немає товарів.")
                 )
 
-            line_items = [
-                {
-                    "price_data": {
-                        "currency": settings.STRIPE_CURRENCY,
-                        "product_data": {
-                            "name": item.book_title,
-                        },
-                        "unit_amount": int(item.price * 100),
-                    },
-                    "quantity": item.quantity,
-                }
-                for item in items
-            ]
-
-            calculated_total = sum(item.price * item.quantity for item in items)
-
-            if calculated_total != order.total_amount:
-                messages.error(
-                    request,
-                    _("Сума замовлення не збігається."),
+            if sum(item.get_cost() for item in items) != order.total_amount:
+                return _back_to_order(
+                    request, order.pk, _("Сума замовлення не збігається.")
                 )
-                return redirect(
-                    "orders:order_detail",
-                    order_id=order.pk,
-                )
-
-            success_url = request.build_absolute_uri(
-                reverse(
-                    "orders:order_detail",
-                    args=[order.pk],
-                )
-            )
-
-            cancel_url = success_url
 
             session = client.v1.checkout.sessions.create(
-                {
-                    "mode": "payment",
-                    "payment_method_types": ["card"],
-                    "line_items": line_items,
-                    "customer_email": order.email,
-                    "client_reference_id": str(order.pk),
-                    "metadata": {
-                        "order_id": str(order.pk),
-                    },
-                    "success_url": success_url,
-                    "cancel_url": cancel_url,
-                }
+                _build_session_params(request, order, items)
             )
 
             order.stripe_session_id = session.id
@@ -138,12 +89,42 @@ def create_checkout_session(request, order_id):
             order_id,
         )
 
-        messages.error(
+        return _back_to_order(
             request,
+            order_id,
             _("Не вдалося відкрити сторінку оплати. Спробуйте пізніше."),
         )
 
-        return redirect(
-            "orders:order_detail",
-            order_id=order_id,
-        )
+
+def _back_to_order(request, order_id, error_message):
+    """Show an error message and return the user to the order page."""
+    messages.error(request, error_message)
+    return redirect("orders:order_detail", order_id=order_id)
+
+
+def _build_session_params(request, order, items):
+    """Build the parameters for stripe.checkout.Session.create."""
+    order_url = request.build_absolute_uri(
+        reverse("orders:order_detail", args=[order.pk])
+    )
+
+    return {
+        "mode": "payment",
+        "payment_method_types": ["card"],
+        "line_items": [
+            {
+                "price_data": {
+                    "currency": settings.STRIPE_CURRENCY,
+                    "product_data": {"name": item.book_title},
+                    "unit_amount": to_minor_units(item.price),
+                },
+                "quantity": item.quantity,
+            }
+            for item in items
+        ],
+        "customer_email": order.email,
+        "client_reference_id": str(order.pk),
+        "metadata": {"order_id": str(order.pk)},
+        "success_url": order_url,
+        "cancel_url": order_url,
+    }

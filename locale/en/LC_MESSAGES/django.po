@@ -429,8 +429,8 @@ msgid "Це замовлення недоступне для оплати."
 msgstr "This order is not available for payment."
 
 #: orders/payments.py:59
-msgid "Платіжна сесія завершена. Створіть нове замовлення."
-msgstr "The payment session has ended. Please create a new order."
+msgid "Оплату вже отримано. Замовлення обробляється, оновіть сторінку за хвилину."
+msgstr "Payment has already been received. Your order is being processed, please refresh the page in a minute."
 
 #: orders/payments.py:73
 #, fuzzy
