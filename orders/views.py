@@ -13,6 +13,10 @@ from .services import OrderCreationError, create_order_from_cart
 
 
 def cart_detail(request):
+    """Show the shopping cart stored in the session.
+
+    Works for guests too: the cart lives in the session, not in the database.
+    """
     cart = Cart(request)
 
     return render(
@@ -24,6 +28,15 @@ def cart_detail(request):
 
 @require_POST
 def cart_add(request, book_id):
+    """Add a book to the cart or set its quantity (POST only).
+
+    POST fields:
+        quantity: Number of copies, from 1 to 1000.
+        override: If true, replace the quantity instead of adding to it.
+
+    Shows an error message if the quantity is invalid or larger than
+    the stock, then redirects to the cart. Returns 404 for an unknown book.
+    """
     cart = Cart(request)
     book = get_object_or_404(Book, pk=book_id)
     form = CartAddBookForm(request.POST)
@@ -54,6 +67,10 @@ def cart_add(request, book_id):
 
 @require_POST
 def cart_remove(request, book_id):
+    """Remove a book from the cart completely (POST only).
+
+    Returns 404 for an unknown book, then redirects to the cart.
+    """
     cart = Cart(request)
     book = get_object_or_404(Book, pk=book_id)
 
@@ -69,6 +86,7 @@ def cart_remove(request, book_id):
 
 @require_POST
 def cart_clear(request):
+    """Remove all books from the cart (POST only) and redirect to the cart."""
     Cart(request).clear()
 
     messages.success(
@@ -81,6 +99,20 @@ def cart_clear(request):
 
 @login_required
 def order_create(request):
+    """Checkout page: turn the cart into an order.
+
+    GET shows the cart summary and an email form pre-filled with the
+    user's email. POST validates the form and calls
+    orders.services.create_order_from_cart(), which checks stock and
+    prices inside a transaction.
+
+    On success the cart is cleared and the user is redirected to the
+    order page; a confirmation email is sent after the transaction
+    commits. Expected problems (e.g. not enough stock) are shown as
+    error messages on the same page.
+
+    Requires login. An empty cart redirects back to the cart page.
+    """
     cart = Cart(request)
 
     if not cart.cart:
@@ -117,6 +149,11 @@ def order_create(request):
 
 @login_required
 def order_detail(request, order_id):
+    """Show one order with its items.
+
+    Users can see only their own orders: another user's order returns
+    404, so the order IDs of other customers are not revealed.
+    """
     order = get_object_or_404(
         Order.objects.prefetch_related("items"),
         pk=order_id,

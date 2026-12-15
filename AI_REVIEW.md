@@ -15,14 +15,16 @@ This document records an AI-assisted code review of the three most complex views
 | Tests (all apps) | 86 passed | 103 passed |
 | Total coverage | 84.9% | 87.2% |
 | `orders/payments.py` coverage | 76.2% | 90.5% |
-| `order_create` length | ~100 lines | ~35 lines |
-| `process_paid_checkout` length | ~110 lines | ~40 lines + 3 small helpers |
+| `order_create`: non-blank lines of code | 80 | 28 |
+| `process_paid_checkout`: non-blank lines of code | 80 | 23 (+ 3 small helpers) |
 
 Reviewed views:
 
 1. [`order_create`](#1-order_create--ordersviewspy) in `orders/views.py`: turns the session cart into an order.
 2. [`create_checkout_session`](#2-create_checkout_session--orderspaymentspy) in `orders/payments.py`: redirects the customer to Stripe Checkout.
 3. [`stripe_webhook` + `process_paid_checkout`](#3-stripe_webhook--process_paid_checkout--orderswebhookspy) in `orders/webhooks.py`: confirms payment and deducts stock.
+
+The "Final code" sections show the code as it is now, including the docstrings added later in the homework.
 
 Verdict legend: ✅ applied · ⚠️ partially applied · ❌ rejected (with reason).
 
@@ -156,6 +158,20 @@ def order_create(request):
 ```python
 @login_required
 def order_create(request):
+    """Checkout page: turn the cart into an order.
+
+    GET shows the cart summary and an email form pre-filled with the
+    user's email. POST validates the form and calls
+    orders.services.create_order_from_cart(), which checks stock and
+    prices inside a transaction.
+
+    On success the cart is cleared and the user is redirected to the
+    order page; a confirmation email is sent after the transaction
+    commits. Expected problems (e.g. not enough stock) are shown as
+    error messages on the same page.
+
+    Requires login. An empty cart redirects back to the cart page.
+    """
     cart = Cart(request)
 
     if not cart.cart:
@@ -279,6 +295,7 @@ def _parse_cart(cart_data):
 
 
 def _validate_line(book, quantity):
+    """Check quantity, stock and price for one cart line."""
     # bool is a subclass of int, so `type(...) is int` also rejects True/False.
     if type(quantity) is not int or not 0 < quantity <= MAX_QUANTITY_PER_BOOK:
         raise OrderCreationError(_("Некоректна кількість товару."))
@@ -295,7 +312,7 @@ def _validate_line(book, quantity):
 
 
 def _send_confirmation_after_commit(order_id):
-    # The email is sent after commit in the user's current language.
+    """Send the confirmation email after commit, in the user's current language."""
     language = get_language()
 
     def notify():
@@ -465,6 +482,24 @@ def create_checkout_session(request, order_id):
 @login_required
 @require_POST
 def create_checkout_session(request, order_id):
+    """Start a Stripe Checkout payment for an order (POST only).
+
+    Flow:
+        1. Lock the order row so two parallel clicks cannot create
+           two Checkout Sessions.
+        2. Reuse an existing session while it is still "open".
+           If it has "expired", create a new one. If it is "complete",
+           the payment is already done and no new session is created.
+        3. Check that the order has items and that their total matches
+           order.total_amount.
+        4. Create the session and redirect the user to Stripe.
+
+    The order becomes "paid" only later, in the Stripe webhook
+    (orders.webhooks.stripe_webhook), never in this view.
+
+    Requires login; only the order owner can pay (404 otherwise).
+    Works only with a test-mode key (sk_test_...).
+    """
     if not settings.STRIPE_SECRET_KEY.startswith("sk_test_"):
         return _back_to_order(
             request, order_id, _("Stripe Test Mode ще не налаштовано.")
@@ -941,6 +976,23 @@ def _fulfill_order(order, items):
 @csrf_exempt
 @require_POST
 def stripe_webhook(request):
+    """Receive payment events from Stripe.
+
+    Verifies the Stripe-Signature header with STRIPE_WEBHOOK_SECRET,
+    so only Stripe can call this endpoint (CSRF is disabled on purpose:
+    Stripe cannot send a CSRF token).
+
+    Handles "checkout.session.completed" and
+    "checkout.session.async_payment_succeeded"; other events are
+    acknowledged with 200 and ignored.
+
+    Returns:
+        200: Event processed, ignored, or already processed earlier.
+        400: Invalid payload, invalid signature, or the payment does
+            not match the order. Stripe will not retry.
+        500: Unexpected error. Stripe will retry the event later.
+        503: The webhook secret is not configured.
+    """
     if not settings.STRIPE_WEBHOOK_SECRET.startswith("whsec_"):
         logger.error("Stripe webhook secret is not configured")
         return HttpResponse(
@@ -1006,18 +1058,14 @@ def stripe_webhook(request):
 
 ## Additional findings (outside the three views)
 
-These came up during the review. They are recorded here rather than fixed silently:
+These came up during the review and were fixed in follow-up changes:
 
-1. **Six English translations are marked `#, fuzzy`** in `locale/en/LC_MESSAGES/django.po` (for example "Кошик порожній.", "Кошик очищено.", "Книгу «%(title)s» додано до кошика."). Django skips fuzzy entries when compiling, so these messages appear in Ukrainian on the English version of the site.
-2. **`pytest.ini` runs only the `tests/` folder.** The test modules in `orders/` and `accounts/` (`tests.py`, `test_checkout.py`, `test_payments.py`) are not collected by a plain `pytest` call, so 35 of the 86 original tests were invisible to the default run and to coverage. Full run command:
-
-   ```bash
-   pytest tests orders/tests.py orders/test_checkout.py orders/test_payments.py accounts/tests.py --cov
-   ```
+1. **Six English translations were marked `#, fuzzy`** in `locale/en/LC_MESSAGES/django.po`. Django skips fuzzy entries when compiling, so these messages appeared in Ukrainian on the English version of the site. Simply removing the flag would have been wrong: `makemessages` had guessed the translations from similar strings, and most of them were incorrect (e.g. "У замовленні немає товарів." was translated as *"The order has been paid."*). All six were translated again and are now covered by `tests/test_translations.py`.
+2. **`pytest.ini` ran only the `tests/` folder.** The test modules in `orders/` and `accounts/` (`tests.py`, `test_checkout.py`, `test_payments.py`) were not collected by a plain `pytest` call, so 35 of the 86 original tests were invisible to the default run and to coverage. Fixed: `python_files = test_*.py tests.py` and `testpaths = tests accounts catalog orders`.
 
 ## How the changes were verified
 
-- Full test suite: **103 passed** (86 before the review + 17 new tests).
+- Full test suite after the review: **103 passed** (86 before the review + 17 new tests). After the rest of the homework (model tests, translation tests) the suite has **136 tests**, all passing.
 - `python manage.py check`: no issues.
 - `python manage.py makemigrations --check`: no model changes.
 - `pyflakes orders/ tests/`: no unused imports or undefined names.

@@ -84,6 +84,7 @@ def _parse_cart(cart_data):
 
 
 def _validate_line(book, quantity):
+    """Check quantity, stock and price for one cart line."""
     # bool is a subclass of int, so `type(...) is int` also rejects True/False.
     if type(quantity) is not int or not 0 < quantity <= MAX_QUANTITY_PER_BOOK:
         raise OrderCreationError(_("Некоректна кількість товару."))
@@ -100,7 +101,7 @@ def _validate_line(book, quantity):
 
 
 def _send_confirmation_after_commit(order_id):
-    # The email is sent after commit in the user's current language.
+    """Send the confirmation email after commit, in the user's current language."""
     language = get_language()
 
     def notify():

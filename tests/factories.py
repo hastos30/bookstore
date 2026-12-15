@@ -5,6 +5,7 @@ from django.contrib.auth.hashers import make_password
 
 from accounts.models import User
 from catalog.models import Book, Category
+from orders.models import Order, OrderItem
 
 
 class UserFactory(factory.django.DjangoModelFactory):
@@ -39,3 +40,23 @@ class BookFactory(factory.django.DjangoModelFactory):
     description = "A test book"
     stock = 5
     category = factory.SubFactory(CategoryFactory)
+
+
+class OrderFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Order
+
+    user = factory.SubFactory(UserFactory)
+    email = factory.LazyAttribute(lambda obj: obj.user.email)
+    total_amount = Decimal("0.00")
+
+
+class OrderItemFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = OrderItem
+
+    order = factory.SubFactory(OrderFactory)
+    book = factory.SubFactory(BookFactory)
+    book_title = factory.LazyAttribute(lambda obj: obj.book.title)
+    price = factory.LazyAttribute(lambda obj: obj.book.price)
+    quantity = 1

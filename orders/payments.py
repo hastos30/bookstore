@@ -21,6 +21,24 @@ logger = logging.getLogger(__name__)
 @login_required
 @require_POST
 def create_checkout_session(request, order_id):
+    """Start a Stripe Checkout payment for an order (POST only).
+
+    Flow:
+        1. Lock the order row so two parallel clicks cannot create
+           two Checkout Sessions.
+        2. Reuse an existing session while it is still "open".
+           If it has "expired", create a new one. If it is "complete",
+           the payment is already done and no new session is created.
+        3. Check that the order has items and that their total matches
+           order.total_amount.
+        4. Create the session and redirect the user to Stripe.
+
+    The order becomes "paid" only later, in the Stripe webhook
+    (orders.webhooks.stripe_webhook), never in this view.
+
+    Requires login; only the order owner can pay (404 otherwise).
+    Works only with a test-mode key (sk_test_...).
+    """
     if not settings.STRIPE_SECRET_KEY.startswith("sk_test_"):
         return _back_to_order(
             request, order_id, _("Stripe Test Mode ще не налаштовано.")

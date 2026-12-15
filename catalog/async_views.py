@@ -5,7 +5,18 @@ from .models import Book, Category
 
 
 async def async_book_list(request):
-    """Return up to 50 books with optional filtering."""
+    """Return up to 50 books as JSON, with the same filters as the catalogue.
+
+    GET parameters:
+        search: Case-insensitive match against the title or the author.
+        category: Category slug to filter by.
+        availability: "in_stock" shows only books with stock > 0.
+
+    Returns:
+        JsonResponse: {"books": [{"id", "title", "author", "price",
+        "stock", "category"}, ...]}. Prices are strings ("450.00") so
+        that no precision is lost in JSON.
+    """
     search = request.GET.get("search", "").strip()
     category = request.GET.get("category", "").strip()
     availability = request.GET.get("availability", "")
@@ -52,7 +63,17 @@ async def async_book_list(request):
 
 
 async def async_book_detail(request, pk):
-    """Return one book using an asynchronous database lookup."""
+    """Return one book as JSON using an asynchronous database query.
+
+    Args:
+        pk: Primary key of the book.
+
+    Returns:
+        JsonResponse with the book fields, including "description".
+
+    Raises:
+        Http404: If the book does not exist.
+    """
     try:
         book = await Book.objects.values(
             "id",
@@ -78,7 +99,14 @@ async def async_book_detail(request, pk):
 
 
 async def async_category_stats(request):
-    """Return book counts for each category."""
+    """Return every category with the number of its books as JSON.
+
+    The count is calculated in the database with annotate(Count(...)),
+    so categories without books are included with book_count = 0.
+
+    Returns:
+        JsonResponse: {"categories": [{"id", "name", "slug", "book_count"}, ...]}
+    """
     queryset = (
         Category.objects
         .annotate(book_count=Count("books"))

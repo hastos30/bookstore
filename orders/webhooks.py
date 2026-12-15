@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 class InvalidPaymentEvent(Exception):
-    pass
+    """The Stripe event does not match the order; Stripe should not retry it."""
 
 
 def process_paid_checkout(session):
@@ -161,6 +161,23 @@ def _fulfill_order(order, items):
 @csrf_exempt
 @require_POST
 def stripe_webhook(request):
+    """Receive payment events from Stripe.
+
+    Verifies the Stripe-Signature header with STRIPE_WEBHOOK_SECRET,
+    so only Stripe can call this endpoint (CSRF is disabled on purpose:
+    Stripe cannot send a CSRF token).
+
+    Handles "checkout.session.completed" and
+    "checkout.session.async_payment_succeeded"; other events are
+    acknowledged with 200 and ignored.
+
+    Returns:
+        200: Event processed, ignored, or already processed earlier.
+        400: Invalid payload, invalid signature, or the payment does
+            not match the order. Stripe will not retry.
+        500: Unexpected error. Stripe will retry the event later.
+        503: The webhook secret is not configured.
+    """
     if not settings.STRIPE_WEBHOOK_SECRET.startswith("whsec_"):
         logger.error("Stripe webhook secret is not configured")
         return HttpResponse(
