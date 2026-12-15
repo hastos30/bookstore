@@ -1,0 +1,28 @@
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Django
+db.sqlite3
+.env
+backups/
+staticfiles/
+
+# Logging
+*.log
+*.log.*
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+
+# Pytest and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
