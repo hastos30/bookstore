@@ -303,10 +303,8 @@ msgid "Кількість повинна бути додатним цілим ч
 msgstr "Quantity must be a positive integer."
 
 #: orders/cart.py:37
-#, fuzzy
-#| msgid "Кількість на складі"
 msgid "Недостатньо книг на складі."
-msgstr "Stock quantity"
+msgstr "Not enough copies in stock."
 
 #: orders/emails.py:21
 #, python-format
@@ -429,20 +427,16 @@ msgid "Це замовлення недоступне для оплати."
 msgstr "This order is not available for payment."
 
 #: orders/payments.py:59
-msgid "Платіжна сесія завершена. Створіть нове замовлення."
-msgstr "The payment session has ended. Please create a new order."
+msgid "Оплату вже отримано. Замовлення обробляється, оновіть сторінку за хвилину."
+msgstr "Payment has already been received. Your order is being processed, please refresh the page in a minute."
 
 #: orders/payments.py:73
-#, fuzzy
-#| msgid "Замовлення оплачено."
 msgid "У замовленні немає товарів."
-msgstr "The order has been paid."
+msgstr "The order has no items."
 
 #: orders/payments.py:99
-#, fuzzy
-#| msgid "Сума замовлення"
 msgid "Сума замовлення не збігається."
-msgstr "Order amount"
+msgstr "The order total does not match."
 
 #: orders/payments.py:143
 msgid "Не вдалося відкрити сторінку оплати. Спробуйте пізніше."
@@ -562,10 +556,9 @@ msgid "Вкажіть коректну кількість книг."
 msgstr "Enter a valid number of books."
 
 #: orders/views.py:52
-#, fuzzy, python-format
-#| msgid "Додати до кошика"
+#, python-format
 msgid "Книгу «%(title)s» додано до кошика."
-msgstr "Add to cart"
+msgstr "“%(title)s” has been added to your cart."
 
 #: orders/views.py:67
 #, python-format
@@ -573,16 +566,12 @@ msgid "Книгу «%(title)s» видалено з кошика."
 msgstr "Book \"%(title)s\" removed from cart."
 
 #: orders/views.py:79
-#, fuzzy
-#| msgid "Ваш кошик порожній"
 msgid "Кошик очищено."
-msgstr "Your cart is empty"
+msgstr "Your cart has been cleared."
 
 #: orders/views.py:90
-#, fuzzy
-#| msgid "Ваш кошик порожній"
 msgid "Кошик порожній."
-msgstr "Your cart is empty"
+msgstr "Your cart is empty."
 
 #: orders/views.py:111
 msgid "Деякі книги більше недоступні."
