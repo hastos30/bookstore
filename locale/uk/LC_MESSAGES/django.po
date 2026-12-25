@@ -586,3 +586,36 @@ msgstr ""
 #, python-format
 msgid "Некоректна ціна книги: %(title)s."
 msgstr ""
+
+#: orders/models.py
+msgid "Кошики"
+msgstr ""
+
+#: orders/models.py
+#, python-format
+msgid "Кошик користувача %(user)s"
+msgstr ""
+
+#: orders/models.py
+msgid "Позиція кошика"
+msgstr ""
+
+#: orders/models.py
+msgid "Позиції кошика"
+msgstr ""
+
+#: orders/services.py
+msgid "Це замовлення вже не можна скасувати."
+msgstr ""
+
+#: orders/services.py
+msgid "Оплату вже розпочато, тому замовлення не можна скасувати."
+msgstr ""
+
+#: api/exceptions.py
+msgid "Об'єкт використовується, тому його не можна видалити."
+msgstr ""
+
+#: api/views.py
+msgid "Вкажіть email для замовлення."
+msgstr ""

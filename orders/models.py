@@ -130,3 +130,75 @@ class OrderItem(models.Model):
 
     def get_cost(self):
         return self.price * self.quantity
+
+
+class Cart(models.Model):
+    """Shopping cart of a registered user, stored in the database.
+
+    Used by the REST API: JWT requests are stateless, so the session cart
+    of the website (orders.cart.Cart) is not available there.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="cart",
+        verbose_name=_("Користувач"),
+    )
+
+    class Meta:
+        verbose_name = _("Кошик")
+        verbose_name_plural = _("Кошики")
+
+    def __str__(self):
+        return _("Кошик користувача %(user)s") % {"user": self.user}
+
+    def get_total_quantity(self):
+        return sum(item.quantity for item in self.items.all())
+
+    def get_total_price(self):
+        return sum(
+            (item.get_cost() for item in self.items.all()),
+            Decimal("0.00"),
+        )
+
+
+class CartItem(models.Model):
+    cart = models.ForeignKey(
+        Cart,
+        on_delete=models.CASCADE,
+        related_name="items",
+        verbose_name=_("Кошик"),
+    )
+
+    book = models.ForeignKey(
+        Book,
+        on_delete=models.CASCADE,
+        related_name="cart_items",
+        verbose_name=_("Книга"),
+    )
+
+    quantity = models.PositiveIntegerField(
+        verbose_name=_("Кількість"),
+    )
+
+    class Meta:
+        verbose_name = _("Позиція кошика")
+        verbose_name_plural = _("Позиції кошика")
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["cart", "book"],
+                name="cart_item_unique_book",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0),
+                name="cart_item_quantity_positive",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.book} × {self.quantity}"
+
+    def get_cost(self):
+        return self.book.price * self.quantity

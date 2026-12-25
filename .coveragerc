@@ -2,6 +2,7 @@
 branch = True
 source =
     accounts
+    api
     catalog
     orders
 

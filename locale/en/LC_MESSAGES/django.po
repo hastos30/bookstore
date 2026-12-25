@@ -590,3 +590,36 @@ msgstr "Not enough copies in stock: %(title)s."
 #, python-format
 msgid "Некоректна ціна книги: %(title)s."
 msgstr "Invalid book price: %(title)s."
+
+#: orders/models.py
+msgid "Кошики"
+msgstr "Carts"
+
+#: orders/models.py
+#, python-format
+msgid "Кошик користувача %(user)s"
+msgstr "Cart of %(user)s"
+
+#: orders/models.py
+msgid "Позиція кошика"
+msgstr "Cart item"
+
+#: orders/models.py
+msgid "Позиції кошика"
+msgstr "Cart items"
+
+#: orders/services.py
+msgid "Це замовлення вже не можна скасувати."
+msgstr "This order can no longer be canceled."
+
+#: orders/services.py
+msgid "Оплату вже розпочато, тому замовлення не можна скасувати."
+msgstr "The payment has already been started, so the order cannot be canceled."
+
+#: api/exceptions.py
+msgid "Об'єкт використовується, тому його не можна видалити."
+msgstr "The object is in use, so it cannot be deleted."
+
+#: api/views.py
+msgid "Вкажіть email для замовлення."
+msgstr "Enter an email for the order."
