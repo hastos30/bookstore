@@ -7,6 +7,7 @@ The project started as coursework for a Hillel IT School course and is being dev
 ## Features
 
 - **Catalogue:** search by title or author, filter by category and availability, pagination.
+- **REST API:** Django REST Framework with JWT authentication, filtering, pagination, throttling and Swagger documentation.
 - **Async JSON API:** read-only endpoints built with Django async views and the async ORM.
 - **Cart:** stored in the session, so guests can use it too; stock is checked when books are added.
 - **Checkout:** order creation inside a database transaction with row locking (`select_for_update`), and a confirmation email sent after commit.
@@ -21,6 +22,7 @@ The project started as coursework for a Hillel IT School course and is being dev
 | Area | Tools |
 |---|---|
 | Backend | Python 3.13+, Django 5.2 |
+| REST API | Django REST Framework, Simple JWT, django-filter, drf-spectacular, django-cors-headers |
 | Database | PostgreSQL 16 (Docker) / SQLite (local) |
 | Cache | Redis 7 (Docker) / LocMemCache (local) |
 | Payments | Stripe Checkout + webhooks (`stripe` SDK 17) |
@@ -33,6 +35,7 @@ The project started as coursework for a Hillel IT School course and is being dev
 bookstore/
 ├── accounts/          # Custom User model, registration, user groups
 │   └── management/commands/setup_groups.py
+├── api/               # REST API: serializers, viewsets, filters, permissions
 ├── catalog/           # Book and Category models, catalogue pages, async JSON API
 ├── orders/            # Cart, orders, checkout and Stripe payments
 │   ├── cart.py        # Session cart
@@ -43,6 +46,7 @@ bookstore/
 ├── config/            # Settings, URLs, middleware
 ├── locale/            # uk / en translations
 ├── tests/             # pytest tests and factories
+│   └── api/           # REST API tests (APIClient)
 ├── AI_REVIEW.md       # AI-assisted code review
 ├── AI_PROMPTS.md      # Prompts used with AI
 └── COVERAGE.md        # Test coverage report
@@ -103,6 +107,7 @@ docker compose exec web python manage.py createsuperuser
 | `STRIPE_PUBLISHABLE_KEY` | for payments | Test publishable key |
 | `STRIPE_WEBHOOK_SECRET` | for payments | Webhook signing secret, starts with `whsec_` |
 | `STRIPE_CURRENCY` | no | Currency code (default `uah`) |
+| `CORS_ALLOWED_ORIGINS` | no | Comma-separated origins of frontends that may call the API (default `http://localhost:3000,http://127.0.0.1:3000`) |
 | `EMAIL_BACKEND`, `DEFAULT_FROM_EMAIL`, `EMAIL_*` | no | Email settings; by default emails are printed to the console |
 
 `.env` is listed in `.gitignore`. Never commit real keys.
@@ -135,7 +140,45 @@ How the payment flow works:
 2. `create_checkout_session` redirects the user to Stripe. An expired session is replaced; a completed one is never paid twice.
 3. Stripe calls `stripe_webhook`. The signature, session ID, currency and amount are verified, then stock is deducted and the order becomes **paid**. If a book ran out of stock in the meantime, the order goes to **payment_review** for manual handling.
 
-## JSON API
+## REST API
+
+Interactive documentation: <http://127.0.0.1:8000/api/docs/> (OpenAPI schema: `/api/schema/`).
+
+| Method | URL | Who | Description |
+|---|---|---|---|
+| POST | `/api/token/` | everyone | Get `access` (15 min) and `refresh` (7 days) tokens |
+| POST | `/api/token/refresh/` | everyone | Get a new `access` token |
+| POST | `/api/token/verify/` | everyone | Check a token |
+| GET | `/api/books/`, `/api/books/<id>/` | everyone | Books with nested categories |
+| POST, PUT, PATCH | `/api/books/`, `/api/books/<id>/` | Managers, Administrators | Add or change a book |
+| DELETE | `/api/books/<id>/` | Administrators | Delete a book (409 if it has been ordered) |
+| GET | `/api/categories/`, `/api/categories/<id>/` | everyone | Categories with book counts |
+| POST, PUT, PATCH, DELETE | `/api/categories/`, `/api/categories/<id>/` | staff (`is_staff`) | Manage categories (409 when deleting one with books) |
+| GET | `/api/cart/` | logged-in user | Own cart with items and totals |
+| POST | `/api/cart/items/` | logged-in user | Add a book: `{"book_id": 1, "quantity": 2}` |
+| PATCH, DELETE | `/api/cart/items/<id>/` | logged-in user | Change the quantity or remove an item |
+| DELETE | `/api/cart/clear/` | logged-in user | Empty the cart |
+| GET | `/api/orders/`, `/api/orders/<id>/` | logged-in user | Own orders; staff can read all orders |
+| POST | `/api/orders/` | logged-in user | Create an order from the cart; optional `{"email": "..."}` |
+| POST | `/api/orders/<id>/cancel/` | order owner | Cancel a pending order if its payment has not been started |
+
+Example:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/token/ \
+    -H "Content-Type: application/json" \
+    -d '{"username": "user", "password": "password"}'
+
+curl http://127.0.0.1:8000/api/cart/ -H "Authorization: Bearer <access token>"
+```
+
+- **Pagination:** 20 items per page, `?page=2`.
+- **Book filters:** `category` (slug), `author`, `min_price`, `max_price`, `in_stock=true|false`, `search` (title or author), `ordering=price|-price|title|author`.
+- **Order filters:** `status`, `created_after`, `created_before` (dates, `YYYY-MM-DD`).
+- **Throttling:** 60 requests per minute for guests, 120 for logged-in users, 5 login attempts per minute from one IP.
+- **Cart:** the API cart is stored in the database and belongs to the user. The website cart is stored in the session, so these are two separate carts.
+
+## Async JSON API
 
 | Method | URL | Description |
 |---|---|---|
@@ -146,7 +189,7 @@ How the payment flow works:
 ## Tests
 
 ```bash
-pytest                                    # all tests (136)
+pytest                                    # all tests (224)
 pytest --cov --cov-report=term-missing    # with coverage
 pytest --cov --cov-report=html            # HTML report in htmlcov/
 ```
